@@ -3,13 +3,13 @@
 	"id": "credits",
 	"version": "${version}",
 	"name": "Credits",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Minecraft mod which allows you to take credits",
 	"authors": [
-		"Me!"
+		"Novogodnich"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/Novogodnich/Credits",
+		"sources": "https://github.com/Novogodnich/Credits"
 	},
 	"license": "LGPL-3.0",
 	"icon": "",
