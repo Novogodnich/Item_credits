@@ -23,7 +23,7 @@
 		"credits.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
+		"fabricloader": ">=0.18.6",
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
