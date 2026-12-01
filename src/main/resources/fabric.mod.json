@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "credits",
 	"version": "${version}",
-	"name": "Credits",
+	"name": "Item credits",
 	"description": "Minecraft mod which allows you to take credits",
 	"authors": [
 		"Novogodnich"

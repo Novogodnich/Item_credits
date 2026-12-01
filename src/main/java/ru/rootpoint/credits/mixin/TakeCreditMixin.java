@@ -1,6 +1,7 @@
 package ru.rootpoint.credits.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.rootpoint.credits.Credit;
 import ru.rootpoint.credits.Credits;
 import ru.rootpoint.credits.CreditsHandler;
+import ru.rootpoint.credits.Pos;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -27,6 +29,7 @@ public class TakeCreditMixin {
         if (player instanceof ServerPlayer && !player.level().isClientSide() && (Object) this instanceof ChestMenu chestMenu) {
             if (chestMenu.getContainer() instanceof ChestBlockEntity chestEntity) {
                 BlockPos chestPos = chestEntity.getBlockPos();
+                Pos pos = new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ());
 
                 if (Credits.containsChest(chestPos)) {
                     int totalItems = 0;
@@ -41,18 +44,18 @@ public class TakeCreditMixin {
 
                     boolean resume = true;
 
-                    if (CreditsHandler.getCreditByChest(chestPos) != null) {
-                        Credit credit = CreditsHandler.getCreditByChest(chestPos);
-                        ItemStack stack = itemStacks.stream().filter(s -> s.getItem().equals(credit.item())).findFirst().orElse(null);
+                    if (CreditsHandler.getCreditByChest(pos) != null) {
+                        Credit credit = CreditsHandler.getCreditByChest(pos);
+                        ItemStack stack = itemStacks.stream().filter(s -> s.getItem().equals(credit.getItem())).findFirst().orElse(null);
                         if (stack == null || stack.count() < 4) resume = false;
                         else {
                             stack.setCount(stack.getCount() - 3);
-                            CreditsHandler.removeCredit(credit);
+                            CreditsHandler.removeCredit(credit, player.level());
                             resume = false;
                         }
                     }
                     if (resume) {
-                        if (totalItems < 2 || totalItems > 0) {
+                        if (totalItems == 1) {
                             Item item = null;
                             var iterator = chestEntity.iterator();
                             while (iterator.hasNext()) {
@@ -63,7 +66,7 @@ public class TakeCreditMixin {
                                 }
                             }
                             if (item == null) return;
-                            CreditsHandler.add(new Credit(player.getUUID(), chestPos, item, System.currentTimeMillis() + 86_400_000, chestEntity));
+                            CreditsHandler.add(new Credit(player.getUUID(), new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ()), BuiltInRegistries.ITEM.getKey(item).toString(), System.currentTimeMillis() + 86_400_000, player.level().dimension().identifier().toString()), player.level());
                         }
                     }
                 }

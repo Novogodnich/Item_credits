@@ -13,44 +13,45 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
-import java.util.HashSet;
-import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Credits implements ModInitializer {
 	public static final String MOD_ID = "credits";
-	private static final Set<BlockPos> chests = new HashSet<>();
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			dispatcher.register(
-					Commands.literal("credit")
-							.executes(context -> {
-								context.getSource().sendSuccess(
-										() -> {
-											ServerPlayer player = context.getSource().getPlayer();
-											if (player == null) {
-												return Component.empty();
-											}
+		ModStorage.load();
+		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(
+                Commands.literal("credit")
+                        .executes(context -> {
+                            context.getSource().sendSuccess(
+                                    () -> {
+                                        ServerPlayer player = context.getSource().getPlayer();
+                                        if (player == null) {
+                                            return Component.empty();
+                                        }
 
-											BlockPos blockPos = player.blockPosition().relative(player.getDirection());
+                                        BlockPos blockPos = player.blockPosition().relative(player.getDirection());
 
-											chests.add(blockPos);
-											spawnChest(player.level(), blockPos);
+                                        ModStorage.get().chests.add(new Pos(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                                        ModStorage.save();
+                                        //chests.add(blockPos);
+                                        spawnChest(player.level(), blockPos);
 
-											return Component.keybind("You taken a credit");
-										},
-										false
-								);
-								return Command.SINGLE_SUCCESS;
-							})
-			);
-		});
+                                        return Component.keybind("You taken a credit");
+                                    },
+                                    false
+                            );
+                            return Command.SINGLE_SUCCESS;
+                        })
+        ));
 		CreditsHandler.collect();
 	}
 
-	public static boolean containsChest(BlockPos pos) {
-		return chests.contains(pos);
+	public static boolean containsChest(@NonNull BlockPos pos) {
+		return ModStorage.get().chests.contains(new Pos(pos.getX(), pos.getY(), pos.getZ()));
 	}
 
 	public static void spawnChest(@NonNull ServerLevel level, BlockPos pos) {

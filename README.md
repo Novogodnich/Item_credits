@@ -1,7 +1,3 @@
-**In development**
-
----
-
 # Item credits
 
 A Fabric (Minecraft) mod that adds a **credit** mechanic — chests with a deadline and in-game consequences for overdue payments.
