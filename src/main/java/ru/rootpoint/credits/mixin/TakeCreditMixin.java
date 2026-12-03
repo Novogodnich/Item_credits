@@ -14,10 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ru.rootpoint.credits.Credit;
-import ru.rootpoint.credits.Credits;
-import ru.rootpoint.credits.CreditsHandler;
-import ru.rootpoint.credits.Pos;
+import ru.rootpoint.credits.*;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -29,9 +26,9 @@ public class TakeCreditMixin {
         if (player instanceof ServerPlayer && !player.level().isClientSide() && (Object) this instanceof ChestMenu chestMenu) {
             if (chestMenu.getContainer() instanceof ChestBlockEntity chestEntity) {
                 BlockPos chestPos = chestEntity.getBlockPos();
-                Pos pos = new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ());
+                Pos pos = new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ(), player.level().dimension());
 
-                if (Credits.containsChest(chestPos)) {
+                if (Credits.containsChest(chestPos, player.level().dimension())) {
                     int totalItems = 0;
                     final Set<ItemStack> itemStacks = new HashSet<>();
                     for (int i = 0; i < chestEntity.getContainerSize(); i++) {
@@ -66,7 +63,9 @@ public class TakeCreditMixin {
                                 }
                             }
                             if (item == null) return;
-                            CreditsHandler.add(new Credit(player.getUUID(), new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ()), BuiltInRegistries.ITEM.getKey(item).toString(), System.currentTimeMillis() + 86_400_000, player.level().dimension().identifier().toString()), player.level());
+                            CreditsHandler.add(new Credit(player.getUUID(), new Pos(chestPos.getX(), chestPos.getY(), chestPos.getZ(), player.level().dimension()), BuiltInRegistries.ITEM.getKey(item).toString(), System.currentTimeMillis() + 86_400_000, player.level().dimension().identifier().toString()), player.level());
+                            ModStorage.get().pendingChests.remove(pos);
+                            ModStorage.save();
                         }
                     }
                 }

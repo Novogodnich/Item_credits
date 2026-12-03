@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -47,6 +49,7 @@ public class CreditsHandler {
     public static void removeCredit(Credit credit, Level server) {
         try {
             credits().remove(credit);
+            ModStorage.get().pendingChests.remove(credit.chest());
             ModStorage.save();
             assert credit.getChestEntity(server).blockEntity().getLevel() != null;
             credit.getChestEntity(server).blockEntity().getLevel().removeBlock(new BlockPos(credit.chest().x(), credit.chest().y(), credit.chest().z()), false);
@@ -58,6 +61,7 @@ public class CreditsHandler {
     protected static void collect() {
         final Set<UUID> collected = new HashSet<>();
         final AtomicInteger tickCounter = new AtomicInteger();
+        final Set<Pos> collectedBlocks = new HashSet<>();
         Map<UUID, Set<WitherBoss>> activeCollectors = new HashMap<>();
         ServerTickEvents.END_SERVER_TICK.register((MinecraftServer server) -> {
             tickCounter.getAndIncrement();
@@ -112,6 +116,21 @@ public class CreditsHandler {
                 credits().removeAll(toRemove);
                 if (!toRemove.isEmpty()) ModStorage.save();
 
+                ModStorage.get().pendingChests.stream().filter(p -> !collectedBlocks.contains(p)).forEach(c -> {
+                    try {
+                        //Credits.LOGGER.info("Level: " + c.level());
+                        BlockState state = server.getLevel(c.level()).getBlockState(new BlockPos(c.x(), c.y(), c.z()));
+                        boolean kill = state.getBlock() != Blocks.CHEST;
+
+                        if (kill) {
+                            server.getLevel(c.level()).explode(null, c.x(), c.y(), c.z(), 20, true, Level.ExplosionInteraction.TNT);
+                            collectedBlocks.add(c);
+                        }
+                    } catch (NullPointerException e) {
+                        Credits.LOGGER.error("Could not explode! Level: " + c.level(), e);
+                    }
+                });
+
                 activeCollectors.entrySet().removeIf(entry -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
                     if (player == null || !player.isAlive()) {
@@ -125,4 +144,5 @@ public class CreditsHandler {
             }
         });
     }
+
 }

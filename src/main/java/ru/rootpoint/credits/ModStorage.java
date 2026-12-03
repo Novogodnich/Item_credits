@@ -3,9 +3,6 @@ package ru.rootpoint.credits;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.BlockPos;
-import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.io.FileReader;
@@ -24,6 +21,7 @@ public class ModStorage {
     public static class Data {
         public Set<Credit> credits = new HashSet<>();
         public Set<Pos> chests = new HashSet<>();
+        public Set<Pos> pendingChests = new HashSet<>();
     }
 
     public static Data get() {
@@ -42,6 +40,7 @@ public class ModStorage {
                 INSTANCE = loaded;
                 if (INSTANCE.credits == null) INSTANCE.credits = new HashSet<>();
                 if (INSTANCE.chests == null) INSTANCE.chests = new HashSet<>();
+                if (INSTANCE.pendingChests == null) INSTANCE.pendingChests = new HashSet<>();
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -54,10 +53,5 @@ public class ModStorage {
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
-
-    @Contract("_ -> new")
-    public static @NonNull BlockPos getBlockPos(@NonNull Pos pos) {
-        return new BlockPos(pos.x(), pos.y(), pos.z());
     }
 }

@@ -7,8 +7,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Contract;
@@ -35,9 +37,9 @@ public class Credits implements ModInitializer {
 
                                         BlockPos blockPos = player.blockPosition().relative(player.getDirection());
 
-                                        ModStorage.get().chests.add(new Pos(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                                        ModStorage.get().chests.add(new Pos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), player.level().dimension()));
+										ModStorage.get().pendingChests.add(new Pos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), player.level().dimension()));
                                         ModStorage.save();
-                                        //chests.add(blockPos);
                                         spawnChest(player.level(), blockPos);
 
                                         return Component.keybind("You taken a credit");
@@ -50,8 +52,8 @@ public class Credits implements ModInitializer {
 		CreditsHandler.collect();
 	}
 
-	public static boolean containsChest(@NonNull BlockPos pos) {
-		return ModStorage.get().chests.contains(new Pos(pos.getX(), pos.getY(), pos.getZ()));
+	public static boolean containsChest(@NonNull BlockPos pos, ResourceKey<Level> level) {
+		return ModStorage.get().chests.contains(new Pos(pos.getX(), pos.getY(), pos.getZ(), level));
 	}
 
 	public static void spawnChest(@NonNull ServerLevel level, BlockPos pos) {
